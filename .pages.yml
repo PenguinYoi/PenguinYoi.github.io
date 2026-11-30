@@ -23,6 +23,11 @@
           "type": "string"
         },
         {
+          "name": "greeting",
+          "label": "Personal greeting (optional)",
+          "type": "string"
+        },
+        {
           "name": "page_title",
           "label": "Browser tab title",
           "type": "string"

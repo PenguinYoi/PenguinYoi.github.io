@@ -35,10 +35,19 @@ def render(data):
     resume, github = url(c['resume']), url(c['github'])
     email = c['email']
     if not re.fullmatch(r'[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+', email): raise ValueError('Invalid email address')
+    featured = next((project for project in data['projects']['items'] if project.get('featured')), None)
+    if featured:
+        project_links = featured.get('links') or []
+        primary_link = project_links[0] if project_links else {'label': 'Read the project notes', 'url': '#'+featured['id']}
+        desk_paper = f'''<article class="desk-paper"><div class="paper-heading"><p class="note-label">{text(featured['name'])}</p><span class="paper-status">{text(featured.get('status') or featured.get('context',''))}</span></div><h2>{text(featured['title'])}</h2>{paragraphs(featured.get('lead') or featured['description'],'paper-description')}<div class="paper-links"><a href="{url(primary_link['url'])}">{text(primary_link['label'])}</a><a href="#{text(featured['id'])}">Project notes</a></div><div class="paper-foot"><span>{text(' / '.join(featured.get('topics') or []))}</span></div></article>'''
+    else:
+        desk_paper = f'<article class="desk-paper"><p class="note-label">Currently</p><h2>Ideas in progress.</h2>{paragraphs(a["current_note"])}</article>'
+    greeting = a.get('greeting') or 'Hey, I’m '+a['name'].split()[0]+'.'
     opening = f'''<section class="opening" aria-labelledby="opening-title"><div class="opening-main">
-<p class="eyebrow">{text(a['eyebrow'])}</p><h1 id="opening-title">{text(a['headline'])}<br><em>{text(a['headline_emphasis'])}</em></h1>
-<p class="opening-deck">{text(a['introduction'])}</p>{paragraphs(a['bio'],'opening-bio')}</div>
-<aside class="margin-note" aria-label="At a glance"><div><p class="note-label">Currently</p>{paragraphs(a['current_note'])}</div><div><p class="note-label">Previously</p>{paragraphs(a['previous_note'])}</div><div><p class="note-label">Elsewhere</p><a href="{github}">GitHub</a></div></aside></section>'''
+<p class="eyebrow">{text(a['eyebrow'])}</p><h1 id="opening-title">{text(greeting)}</h1>
+{paragraphs(a['bio'],'opening-bio')}<p class="interest-line">{text(a['introduction'])}</p><div class="entry-links"><a href="mailto:{text(email)}">Say hello</a><a href="{github}">GitHub</a><a href="{resume}">Résumé</a></div><p class="desk-motto">{text(a['headline'])} <em>{text(a['headline_emphasis'])}</em></p></div>
+<aside class="on-desk" aria-label="Current project"><p class="desk-label">On my desk right now</p>{desk_paper}<p class="desk-caption">{text(a['current_note'])}</p></aside></section>
+<section class="desk-bottom" aria-label="A few things about me"><div><p class="note-label">Previously</p>{paragraphs(a['previous_note'])}</div><div><p class="note-label">A thread through the work</p>{paragraphs(a['about_intro'])}</div></section>'''
     projects = []
     ids = {'main','opening-title','work','work-title','about','about-title','contact'}
     for p in data['projects']['items']:

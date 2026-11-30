@@ -4,7 +4,7 @@ from build import load, render, url
 class ContentRenderingTests(unittest.TestCase):
     def test_current_content_renders(self):
         page=render(load())
-        self.assertIn('Jake’s field notes',page)
+        self.assertIn(load()['about']['brand'],page)
         self.assertIn('PolyViz',page)
         self.assertIn('mailto:jseungjoonhwang66@gmail.com',page)
 
@@ -22,6 +22,19 @@ class ContentRenderingTests(unittest.TestCase):
     def test_duplicate_project_anchor_rejected(self):
         data=load();data['projects']['items'].append(copy.deepcopy(data['projects']['items'][0]))
         with self.assertRaises(ValueError):render(data)
+
+    def test_desk_preview_follows_featured_project(self):
+        data=load()
+        data['projects']['items'][0]['featured']=False
+        data['projects']['items'][1]['featured']=True
+        page=render(data)
+        opening=page.split('id="work"')[0]
+        self.assertIn('InferLens',opening)
+        self.assertIn('href="#inferlens"',opening)
+
+    def test_greeting_is_editable(self):
+        data=load();data['about']['greeting']='Hello, welcome to my desk.'
+        self.assertIn('Hello, welcome to my desk.',render(data))
 
     def test_lists_can_be_added_and_removed(self):
         data=load();data['projects']['items']=[];data['experience']['items']=[]
